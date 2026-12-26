@@ -1190,17 +1190,33 @@ def get_latest_session() -> Optional[dict[str, Any]]:
 
 
 def reset_simulation_state() -> None:
+    """Atomically reset simulation-owned records in child-before-parent FK order.
+
+    Foreign key dependencies cleared before parents:
+    - event_technique_mappings.event_id -> events.event_id
+    - response_actions.alert_id -> alerts.alert_id
+    - attack_graph_edges (logical child of attack_graph_nodes)
+
+    Preserves persistent reference and configuration tables:
+    - tenants (counters reset to 0 only), threat_techniques (MITRE catalogue),
+      federated_rounds, dataset_metadata, and model_checkpoints.
+    """
     with get_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("UPDATE tenants SET requests_processed = 0, normal_events = 0, suspicious_events = 0, last_event_at = NULL")
-        cursor.execute("DELETE FROM events")
-        cursor.execute("DELETE FROM alerts")
-        cursor.execute("DELETE FROM incidents")
-        cursor.execute("DELETE FROM response_actions")
+        # 1. Delete dependent child records first (FK-safe on PostgreSQL & SQLite)
         cursor.execute("DELETE FROM event_technique_mappings")
+        cursor.execute("DELETE FROM response_actions")
         cursor.execute("DELETE FROM attack_graph_edges")
+        # 2. Delete parent / standalone simulation records
         cursor.execute("DELETE FROM attack_graph_nodes")
+        cursor.execute("DELETE FROM alerts")
+        cursor.execute("DELETE FROM events")
+        cursor.execute("DELETE FROM incidents")
         cursor.execute("DELETE FROM simulation_sessions")
+        # 3. Reset tenant runtime counters without deleting tenant rows
+        cursor.execute(
+            "UPDATE tenants SET requests_processed = 0, normal_events = 0, suspicious_events = 0, last_event_at = NULL"
+        )
         conn.commit()
 
 

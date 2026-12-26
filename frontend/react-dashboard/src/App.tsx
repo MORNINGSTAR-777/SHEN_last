@@ -23,22 +23,50 @@ const AttackGraphView = lazy(() => import("./components/AttackGraphView"));
 // Use VITE_API_BASE_URL in production (Vercel -> Render) and relative path via Vite proxy in local dev
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
 
+// Normalize a configured WebSocket or HTTP base URL to always target /ws/simulation
+// with the proper ws:/wss: scheme (prevents connecting to "/" and hitting HTTP 403).
+const WS_SIMULATION_PATH = "/ws/simulation";
+function normalizeSimulationWsUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+
+  let normalized = trimmed
+    .replace(/^https:\/\//i, "wss://")
+    .replace(/^http:\/\//i, "ws://");
+
+  if (typeof window !== "undefined" && window.location.protocol === "https:" && normalized.startsWith("ws://")) {
+    normalized = `wss://${normalized.slice("ws://".length)}`;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    const pathname = parsed.pathname.replace(/\/+$/, "");
+    if (!pathname || pathname === "/") {
+      parsed.pathname = WS_SIMULATION_PATH;
+    } else if (!pathname.endsWith(WS_SIMULATION_PATH)) {
+      parsed.pathname = `${pathname}${WS_SIMULATION_PATH}`;
+    } else {
+      parsed.pathname = pathname;
+    }
+    return parsed.toString();
+  } catch {
+    if (normalized.endsWith(WS_SIMULATION_PATH)) return normalized;
+    return `${normalized}${WS_SIMULATION_PATH}`;
+  }
+}
+
 // Use VITE_WS_BASE_URL in production (wss://.../ws/simulation), derive from API_BASE if provided,
 // or fall back to same-origin /ws/simulation for local Vite dev proxy.
 const WS_BASE = (() => {
   const configuredWs = (import.meta.env.VITE_WS_BASE_URL || import.meta.env.VITE_WS_URL || "").trim();
   if (configuredWs) {
-    if (typeof window !== "undefined" && window.location.protocol === "https:" && configuredWs.startsWith("ws://")) {
-      return `wss://${configuredWs.slice("ws://".length)}`;
-    }
-    return configuredWs;
+    return normalizeSimulationWsUrl(configuredWs);
   }
   if (API_BASE) {
-    const wsOrigin = API_BASE.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
-    return `${wsOrigin}/ws/simulation`;
+    return normalizeSimulationWsUrl(API_BASE);
   }
   if (typeof window === "undefined") return "";
-  return `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/simulation`;
+  return `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}${WS_SIMULATION_PATH}`;
 })();
 
 const TENANT_COLORS: Record<string, string> = {
@@ -1086,6 +1114,9 @@ export default function App() {
         if (isReconnect) {
           loadInitialData();
           setLiveIntelTrigger((prev) => prev + 1);
+        }
+        if (pingTimer !== undefined) {
+          window.clearInterval(pingTimer);
         }
         pingTimer = window.setInterval(() => {
           if (ws && ws.readyState === WebSocket.OPEN) {

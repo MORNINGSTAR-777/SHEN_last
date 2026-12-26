@@ -146,8 +146,26 @@ def list_tenants() -> list[dict[str, Any]]:
 
 
 # --- WebSocket Real-Time Channel ---
+def _is_ws_origin_allowed(origin: Optional[str]) -> bool:
+    """Validate browser WebSocket Origin against configured allowed origins.
+
+    Non-browser clients (e.g. CLI tools, automated tests) omit Origin and are allowed.
+    Browser connections must match an entry in cors_origins (case-insensitive).
+    """
+    if not origin:
+        return True
+    normalized = origin.strip().rstrip("/").lower()
+    allowed = {o.strip().rstrip("/").lower() for o in cors_origins if o and o.strip() != "*"}
+    return normalized in allowed
+
+
 @app.websocket("/ws/simulation")
 async def websocket_simulation(websocket: WebSocket):
+    origin = websocket.headers.get("origin")
+    if not _is_ws_origin_allowed(origin):
+        logger.warning("Rejected WebSocket connection from disallowed origin: %s", origin)
+        await websocket.close(code=1008)
+        return
     await ws_manager.connect(websocket)
     try:
         # Send initial state snapshot on connect
