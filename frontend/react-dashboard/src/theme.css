@@ -1,0 +1,50 @@
+:root {
+  /* Core Enterprise Obsidian & Graphite Surfaces */
+  --color-gold: #d4a84f;
+  --gold-rgb: 212, 168, 79;
+  --color-gold-bright: #e3be6d;
+  --color-charcoal: #0d0f14;
+  --charcoal-rgb: 13, 15, 20;
+  --color-purple: #9b87d6;
+  --purple-rgb: 155, 135, 214;
+
+  --bg-primary: #0d0f14;
+  --bg-secondary: #13161d;
+  --bg-card: #191d26;
+  --bg-card-hover: #1f2430;
+  --bg-elevated: #222836;
+
+  /* Crisp Hairline Borders */
+  --border-color: #2a303d;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-highlight: var(--color-gold);
+
+  /* Typography Hierarchy */
+  --text-main: #eef1f6;
+  --text-muted: #a6b0c0;
+  --text-dim: #768196;
+
+  /* Distinct Multi-Cloud Identities */
+  --tenant-aws: #d4a84f;
+  --tenant-azure: #5b9fd6;
+  --tenant-gcp: #9b87d6;
+
+  /* Semantic Status Accents (Restrained, High-Contrast) */
+  --accent-cyan: #5b9fd6;
+  --accent-blue: #5b9fd6;
+  --accent-green: #34b88a;
+  --accent-amber: #e0a23a;
+  --accent-red: #df5360;
+  --accent-purple: #9b87d6;
+  --accent-purple-dark: #c4b5ed;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.65);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
