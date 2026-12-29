@@ -13,6 +13,26 @@
   --bg-card: #191d26;
   --bg-card-hover: #1f2430;
   --bg-elevated: #222836;
+  --bg-shadowed-card: var(--bg-card);
+  --header-background: rgba(13, 15, 20, 0.88);
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --graph-boundary-fill: rgba(13, 15, 20, 0.5);
+  --graph-grid-color: #3a4252;
+  --graph-node-aws: #231d12;
+  --graph-node-azure: #121f2d;
+  --graph-node-gcp: #1f1930;
+  --graph-node-workload: #13222b;
+  --graph-node-process: #261f12;
+  --graph-node-identity: #24192e;
+  --graph-node-network: #12241f;
+  --graph-node-suspicious: #2b1619;
+  --graph-node-normal: #14202e;
+  --graph-node-incident: #30141a;
+  --graph-node-technique: #1c1830;
+  --graph-node-default: #1a1a24;
+  --graph-arrow-color: #888899;
+  --graph-divider-color: rgba(255, 255, 255, 0.05);
+  --graph-selection-stroke: var(--bg-card);
 
   /* Crisp Hairline Borders */
   --border-color: #2a303d;
@@ -47,4 +67,64 @@
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-gold: #946200;
+  --gold-rgb: 148, 98, 0;
+  --color-gold-bright: #765000;
+  --color-purple: #6544a4;
+  --purple-rgb: 101, 68, 164;
+  --selection-fill: #cdaa5d;
+  --selection-text: #0d0f14;
+  --selection-border: #a98238;
+  --bg-primary: #cccccc;
+  --bg-secondary: #e9edf3;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f7f8fb;
+  --bg-elevated: #ffffff;
+  --bg-shadowed-card: #f8f9fb;
+  --header-background: rgba(255, 255, 255, 0.62);
+
+  --border-color: #d4dbe5;
+  --border-subtle: rgba(30, 41, 59, 0.1);
+
+  --text-main: #1e293b;
+  --text-muted: #526174;
+  --text-dim: #596579;
+  --surface-hover: rgba(30, 41, 59, 0.05);
+
+  --tenant-aws: #946200;
+  --tenant-azure: #1769aa;
+  --tenant-gcp: #6544a4;
+
+  --accent-cyan: #007c91;
+  --accent-blue: #1769aa;
+  --accent-green: #147a53;
+  --accent-amber: #975500;
+  --accent-red: #b42334;
+  --accent-purple: #6544a4;
+  --accent-purple-dark: #6841a5;
+
+  --graph-boundary-fill: rgba(255, 255, 255, 0.72);
+  --graph-grid-color: #cbd3df;
+  --graph-node-aws: #b89a62;
+  --graph-node-azure: #9bbbd8;
+  --graph-node-gcp: #aa9acb;
+  --graph-node-workload: #91b9c5;
+  --graph-node-process: #c2a36b;
+  --graph-node-identity: #b39bc5;
+  --graph-node-network: #8fbea5;
+  --graph-node-suspicious: #d99ca2;
+  --graph-node-normal: #96b6d1;
+  --graph-node-incident: #cf8992;
+  --graph-node-technique: #a596ca;
+  --graph-node-default: #b7c0ce;
+  --graph-arrow-color: #334155;
+  --graph-divider-color: rgba(30, 41, 59, 0.18);
+  --graph-selection-stroke: #172033;
+
+  --shadow-card: 0 1px 2px rgba(30, 41, 59, 0.06), 0 8px 24px rgba(30, 41, 59, 0.06);
+  --shadow-overlay: 0 24px 64px rgba(30, 41, 59, 0.18);
 }

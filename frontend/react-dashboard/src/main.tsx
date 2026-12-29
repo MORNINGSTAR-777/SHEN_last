@@ -9,7 +9,7 @@ const RootPage = isLoginRoute ? LoginPage : Dashboard;
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Suspense fallback={<div style={{ minHeight: "100vh", backgroundColor: "#0d0f14" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100vh", backgroundColor: "var(--bg-primary)" }} />}>
       <RootPage />
     </Suspense>
   </React.StrictMode>,

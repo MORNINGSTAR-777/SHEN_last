@@ -49,17 +49,17 @@ interface Props {
 }
 
 const NODE_COLORS: Record<string, { fill: string; stroke: string; icon: string }> = {
-  tenant_t001: { fill: "#231d12", stroke: "#d4a84f", icon: "AWS" },
-  tenant_t002: { fill: "#121f2d", stroke: "#5b9fd6", icon: "Azure" },
-  tenant_t003: { fill: "#1f1930", stroke: "#9b87d6", icon: "GCP" },
-  workload: { fill: "#13222b", stroke: "#4aa3c7", icon: "W" },
-  process: { fill: "#261f12", stroke: "#d4a84f", icon: "P" },
-  identity: { fill: "#24192e", stroke: "#b79ce6", icon: "ID" },
-  network_endpoint: { fill: "#12241f", stroke: "#34b88a", icon: "NET" },
-  security_event_suspicious: { fill: "#2b1619", stroke: "#df5360", icon: "!" },
-  security_event_normal: { fill: "#14202e", stroke: "#5b9fd6", icon: "✓" },
-  incident: { fill: "#30141a", stroke: "#df5360", icon: "INC" },
-  attack_technique: { fill: "#1c1830", stroke: "#9b87d6", icon: "T" },
+  tenant_t001: { fill: "var(--graph-node-aws)", stroke: "#d4a84f", icon: "AWS" },
+  tenant_t002: { fill: "var(--graph-node-azure)", stroke: "#5b9fd6", icon: "Azure" },
+  tenant_t003: { fill: "var(--graph-node-gcp)", stroke: "#9b87d6", icon: "GCP" },
+  workload: { fill: "var(--graph-node-workload)", stroke: "#4aa3c7", icon: "W" },
+  process: { fill: "var(--graph-node-process)", stroke: "#d4a84f", icon: "P" },
+  identity: { fill: "var(--graph-node-identity)", stroke: "#b79ce6", icon: "ID" },
+  network_endpoint: { fill: "var(--graph-node-network)", stroke: "#34b88a", icon: "NET" },
+  security_event_suspicious: { fill: "var(--graph-node-suspicious)", stroke: "#df5360", icon: "!" },
+  security_event_normal: { fill: "var(--graph-node-normal)", stroke: "#5b9fd6", icon: "✓" },
+  incident: { fill: "var(--graph-node-incident)", stroke: "#df5360", icon: "INC" },
+  attack_technique: { fill: "var(--graph-node-technique)", stroke: "#9b87d6", icon: "T" },
 };
 
 export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }: Props) {
@@ -302,7 +302,7 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
         ? NODE_COLORS.security_event_suspicious
         : NODE_COLORS.security_event_normal;
     }
-    return NODE_COLORS[node.type] || { fill: "#1a1a24", stroke: "#6b7280", icon: "•" };
+    return NODE_COLORS[node.type] || { fill: "var(--graph-node-default)", stroke: "#6b7280", icon: "•" };
   };
 
   return (
@@ -463,7 +463,7 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
                   refY="3"
                   orient="auto"
                 >
-                  <polygon points="0 0, 8 3, 0 6" fill="#888899" opacity="0.75" />
+                  <polygon points="0 0, 8 3, 0 6" fill="var(--graph-arrow-color)" opacity="0.75" />
                 </marker>
                 <marker
                   id="arrowhead-highlight"
@@ -479,8 +479,8 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
 
               <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
                 {/* Subtle Cloud Column Dividers */}
-                <line x1="382" y1="25" x2="382" y2={svgHeight - 30} stroke="#ffffff" strokeOpacity="0.05" strokeDasharray="4 6" />
-                <line x1="758" y1="25" x2="758" y2={svgHeight - 30} stroke="#ffffff" strokeOpacity="0.05" strokeDasharray="4 6" />
+                <line x1="382" y1="25" x2="382" y2={svgHeight - 30} stroke="var(--graph-divider-color)" strokeDasharray="4 6" />
+                <line x1="758" y1="25" x2="758" y2={svgHeight - 30} stroke="var(--graph-divider-color)" strokeDasharray="4 6" />
 
                 {/* EDGES (O(1) map lookup) */}
                 {edges.map((edge) => {
@@ -551,14 +551,14 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
                           height="44"
                           rx="8"
                           fill={style.fill}
-                          stroke={isSelected ? "#ffffff" : style.stroke}
+                          stroke={isSelected ? "var(--graph-selection-stroke)" : style.stroke}
                           strokeWidth={isSelected ? 3 : 2}
                         />
                       ) : (
                         <circle
                           r={isSelected ? 20 : 16}
                           fill={style.fill}
-                          stroke={isSelected ? "#ffffff" : style.stroke}
+                          stroke={isSelected ? "var(--graph-selection-stroke)" : style.stroke}
                           strokeWidth={isSelected ? 3 : 2}
                         />
                       )}
@@ -569,7 +569,7 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
                         textAnchor="middle"
                         fontSize={isTenant ? "11" : "9.5"}
                         fontWeight="700"
-                        fill="#f8fafc"
+                        fill="var(--text-main)"
                         style={{ pointerEvents: "none", fontFamily: "var(--font-mono)" }}
                       >
                         {style.icon}
@@ -581,7 +581,7 @@ export default function AttackGraphView({ apiBase, onSelectEvent, liveTrigger }:
                         y={isTenant ? 34 : 26}
                         textAnchor="middle"
                         fontSize="10"
-                        fill="#cbd5e1"
+                        fill="var(--text-muted)"
                         className="node-svg-label"
                       >
                         {node.type === "security_event" && !isSelected

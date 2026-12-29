@@ -548,16 +548,45 @@ function PacketTrack({
 }
 
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: "#13161d",
-  borderColor: "#2a303d",
-  color: "#eef1f6",
+  backgroundColor: "var(--bg-secondary)",
+  borderColor: "var(--border-color)",
+  color: "var(--text-main)",
   borderRadius: "8px",
   fontSize: "12px",
 };
 
 export default function App() {
   const [activeSection, setActiveSection] = useState("overview");
+  const [theme, setTheme] = useState<"dark" | "light">(
+    () => localStorage.getItem("shen-theme") === "light" ? "light" : "dark",
+  );
+  const [themeTransition, setThemeTransition] = useState<{
+    id: number;
+    direction: "to-light" | "to-dark";
+  } | null>(null);
+  const themeTransitionId = useRef(0);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("shen-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (!themeTransition) return;
+    const timeoutId = window.setTimeout(() => setThemeTransition(null), 900);
+    return () => window.clearTimeout(timeoutId);
+  }, [themeTransition]);
+
+  function handleThemeToggle() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    themeTransitionId.current += 1;
+    setThemeTransition({
+      id: themeTransitionId.current,
+      direction: nextTheme === "light" ? "to-light" : "to-dark",
+    });
+    setTheme(nextTheme);
+  }
 
   // Backend Data State
   const [stats, setStats] = useState<SystemStats | null>(null);
@@ -1577,6 +1606,27 @@ export default function App() {
 
   return (
     <div className="shen-app">
+      {themeTransition && (
+        <div
+          aria-hidden="true"
+          className={`theme-transition-overlay theme-transition-${themeTransition.direction}`}
+          key={themeTransition.id}
+        >
+          <div className="theme-transition-orb">
+            <svg viewBox="0 0 64 64">
+              <g className="theme-transition-sun">
+                <circle cx="32" cy="32" r="10" />
+                <path d="M32 5v7m0 40v7M5 32h7m40 0h7M12.9 12.9l5 5m28.2 28.2 5 5m0-38.2-5 5M17.9 46.1l-5 5" />
+              </g>
+              <g className="theme-transition-moon">
+                <path d="M49 39A20 20 0 0 1 25 15a20 20 0 1 0 24 24Z" />
+                <circle cx="46" cy="17" r="1.8" />
+                <circle cx="53" cy="27" r="1.2" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      )}
       {/* SECTION 1: ENTERPRISE TOPBAR & NAVIGATION */}
       <header className="shen-header" id="overview">
         <div className="header-top-row">
@@ -1608,6 +1658,25 @@ export default function App() {
               </svg>
               <span>Portal</span>
             </a>
+            <button
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              aria-pressed={theme === "light"}
+              className="theme-toggle"
+              onClick={handleThemeToggle}
+              type="button"
+            >
+              <svg aria-hidden="true" className="theme-toggle-icon" viewBox="0 0 24 24" fill="none">
+                {theme === "dark" ? (
+                  <circle cx="12" cy="12" r="4" />
+                ) : (
+                  <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z" />
+                )}
+                {theme === "dark" && (
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                )}
+              </svg>
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
           </div>
         </div>
 
